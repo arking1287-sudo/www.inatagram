@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zainab, I have a question... ❤️</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- GSAP & Plugins -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'deep-red': '#4a0404',
+                        'romance-pink': '#ff4d6d',
+                        'gold-accent': '#ffd700',
+                        'glass-bg': 'rgba(255, 255, 255, 0.05)',
+                        'glass-border': 'rgba(255, 255, 255, 0.1)',
+                    },
+                    fontFamily: {
+                        'cursive': ['"Great Vibes"', 'cursive'],
+                        'serif': ['"Playfair Display"', 'serif'],
+                        'sans': ['"Lato"', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0f0205;
+            background-image: radial-gradient(circle at 50% 50%, #2a0a12 0%, #0f0205 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            cursor: none; /* Custom cursor */
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f0205;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff4d6d;
+            border-radius: 4px;
+        }
+
+        /* Custom Cursor */
+        #cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ff4d6d;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, background-color 0.3s;
+            mix-blend-mode: difference;
+        }
+        #cursor.hovered {
+            width: 50px;
+            height: 50px;
+            background-color: rgba(255, 77, 109, 0.2);
+            border-color: #ffd700;
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Text Utilities */
+        .text-gradient {
+            background: linear-gradient(to right, #ff4d6d, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .glow-text {
+            text-shadow: 0 0 20px rgba(255, 77, 109, 0.5);
+        }
+
+        .name-highlight {
+            font-family: 'Great Vibes', cursive;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        /* Floating Hearts Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Hide sections initially */
+        .section-hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .interactive-btn {
+            position: relative;
+            transition: transform 0.2s;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-romance-pink selection:text-white">
+
+    <!-- Custom Cursor -->
+    <div id="cursor"></div>
+
+    <!-- Background Animation -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- MAIN CONTAINER -->
+    <main class="relative w-full min-h-screen flex flex-col items-center justify-center">
+
+        <!-- 1. LANDING SCENE -->
+        <section id="landing" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-deep-red bg-opacity-95 transition-all duration-1000">
+            <div class="text-center space-y-6 p-6">
+                <!-- Added Zainab here -->
+                <h1 id="landing-text" class="font-serif text-5xl md:text-7xl text-white opacity-0 translate-y-10 glow-text">
+                    <span class="name-highlight text-6xl md:text-8xl">Zainab</span>, I have a question... 💖
+                </h1>
+                <div id="heart-icon" class="opacity-0 scale-0 transition-transform duration-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 md:h-24 md:w-24 text-romance-pink mx-auto animate-pulse-slow" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+                <p id="continue-hint" class="font-sans text-pink-200 text-sm md:text-base opacity-0 tracking-widest uppercase mt-8">
+                    Scroll to begin
+                </p>
+            </div>
+        </section>
+
+        <!-- 2. MEMORY / EMOTION SECTION -->
+        <section id="memories" class="min-h-screen w-full flex flex-col items-center justify-center relative z-10 px-4 py-20">
+            <div class="max-w-2xl w-full space-y-24">
+                <!-- Memory 1 -->
+                <div class="memory-block opacity-0 transform translate-y-10 glass-card p-8 rounded-2xl border-l-4 border-romance-pink">
+                    <p class="font-cursive text-4xl text-romance-pink mb-4">The Spark</p>
+                    <p class="font-serif text-xl md:text-2xl text-gray-200 leading-relaxed">
+                        From the very first moment we met, everything changed. The world seemed to get a little brighter, a little warmer.
+                    </p>
+                </div>
+
+                <!-- Memory 2 -->
+                <div class="memory-block opacity-0 transform translate-y-10 glass-card p-8 rounded-2xl border-l-4 border-purple-500 text-right">
+                    <p class="font-cursive text-4xl text-purple-400 mb-4">The Laughter</p>
+                    <p class="font-serif text-xl md:text-2xl text-gray-200 leading-relaxed">
+                        Every smile of yours is my favorite view. Every laugh is a melody I never want to stop listening to.
+                    </p>
+                </div>
+
+                <!-- Memory 3 -->
+                <div class="memory-block opacity-0 transform translate-y-10 glass-card p-8 rounded-2xl border-l-4 border-gold-accent">
+                    <p class="font-cursive text-4xl text-gold-accent mb-4">The Feeling</p>
+                    <p class="font-serif text-xl md:text-2xl text-gray-200 leading-relaxed">
+                        It's not just about the big moments. It's the quiet times, the shared glances, and the feeling of being home.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. BUILD-UP SECTION -->
+        <section id="buildup" class="min-h-screen w-full flex flex-col items-center justify-center relative z-10 px-4">
+            <div class="text-center relative">
+                <!-- Pulsing Heart Background -->
+                <div class="absolute inset-0 flex items-center justify-center -z-10 opacity-20">
+                    <div id="pulse-bg" class="w-64 h-64 md:w-96 md:h-96 bg-romance-pink rounded-full blur-3xl"></div>
+                </div>
+
+                <h2 class="font-serif text-4xl md:text-6xl mb-6 text-white opacity-0 build-text">
+                    Life is an adventure...
+                </h2>
+                <h2 class="font-serif text-4xl md:text-6xl mb-6 text-white opacity-0 build-text">
+                    And I don't want to spend another day of it without you by my side.
+                </h2>
+            </div>
+        </section>
+
+        <!-- 4. THE QUESTION -->
+        <section id="proposal" class="min-h-screen w-full flex flex-col items-center justify-center relative z-10 px-4 pb-20">
+            <div class="text-center space-y-12">
+                <!-- Added Zainab to the main question -->
+                <h2 class="font-cursive text-5xl md:text-8xl text-gradient glow-text scale-0 opacity-0 leading-tight" id="main-question">
+                    <span class="name-highlight text-6xl md:text-9xl block mb-4">Zainab</span>
+                    Will You Be My Valentine?
+                </h2>
+
+                <!-- Buttons Container -->
+                <div class="relative h-32 w-full flex justify-center items-center gap-8 mt-10" id="btn-container">
+                    <!-- YES Button -->
+                    <button id="yes-btn" class="interactive-btn glass-card px-10 py-4 rounded-full font-sans font-bold text-xl text-white bg-romance-pink bg-opacity-20 border-romance-pink border-2 hover:bg-opacity-40 hover:scale-110 transition-all shadow-[0_0_20px_rgba(255,77,109,0.6)]">
+                        YES! ❤️
+                    </button>
+
+                    <!-- NO Button (Absolute positioned for movement logic) -->
+                    <button id="no-btn" class="interactive-btn glass-card px-10 py-4 rounded-full font-sans font-bold text-xl text-gray-300 border-gray-500 border-2 hover:border-gray-400 transition-colors">
+                        No
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- SUCCESS OVERLAY -->
+    <div id="success-overlay" class="fixed inset-0 z-[100] bg-deep-red bg-opacity-95 flex flex-col items-center justify-center hidden opacity-0 transition-opacity duration-1000">
+        <h1 class="font-cursive text-6xl md:text-8xl text-gold-accent mb-6 text-center px-4 glow-text scale-0" id="success-title">
+            You Made Me So Happy!
+        </h1>
+        <!-- Added Zainab here -->
+        <p class="font-serif text-xl md:text-2xl text-white text-center px-6 max-w-lg leading-relaxed mb-8 translate-y-10 opacity-0" id="success-msg">
+            <span class="name-highlight text-3xl">Zainab</span>, you just made my heart the happiest ❤️
+        </p>
+        <div class="w-full flex justify-center">
+            <img id="cute-gif" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3Z5eGZ5eGZ5eGZ5eGZ5eGZ5eGZ5eGZ5eGZ5eGZ5eGZ5eGZ5eCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MDJ9IbxxvDUQM/giphy.gif" alt="Celebration" class="rounded-xl shadow-2xl border-4 border-gold-accent max-w-[300px] md:max-w-[400px] opacity-0 translate-y-10">
+        </div>
+
+        <!-- NEW: Instagram ID Container -->
+        <div id="insta-container" class="mt-10 flex flex-col items-center opacity-0 translate-y-10">
+            <p class="text-gray-300 font-sans text-sm mb-2 tracking-wide uppercase">Let's connect:</p>
+            <div class="glass-card px-6 py-3 rounded-full flex items-center gap-3 border-gold-accent border-opacity-50 hover:bg-white hover:bg-opacity-10 transition-all">
+                <!-- Instagram Icon -->
+                <svg class="w-6 h-6 text-gold-accent" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.85-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                </svg>
+                <span class="text-gold-accent font-mono text-xl md:text-2xl font-bold tracking-wider">ahmed@007</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. SETUP & UTILS ---
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Custom Cursor Logic
+        const cursor = document.getElementById('cursor');
+        const hoverElements = document.querySelectorAll('button, a');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        hoverElements.forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
+        });
+
+        // --- 2. CANVAS BACKGROUND PARTICLES ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        let width, height;
+        let particles = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        class HeartParticle {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * height; // Start anywhere initially
+            }
+
+            reset() {
+                this.x = Math.random() * width;
+                this.y = height + Math.random() * 100;
+                this.size = Math.random() * 15 + 5; // Size 5-20
+                this.speedY = Math.random() * 1 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 1;
+                this.opacity = Math.random() * 0.5 + 0.1;
+                this.color = Math.random() > 0.5 ? '#ff4d6d' : '#c9184a';
+                this.pulse = Math.random() * 0.05;
+                this.angle = 0;
+            }
+
+            update() {
+                this.y -= this.speedY;
+                this.x += Math.sin(this.angle) * 0.5; // Gentle sway
+                this.angle += 0.02;
+                
+                // Fade out near top
+                if (this.y < height * 0.2) {
+                    this.opacity -= 0.005;
+                }
+
+                if (this.y < -50 || this.opacity <= 0) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.opacity;
+                ctx.beginPath();
+                // Draw Heart Shape
+                let topCurveHeight = this.size * 0.3;
+                ctx.moveTo(this.x, this.y + topCurveHeight);
+                // top left curve
+                ctx.bezierCurveTo(
+                    this.x, this.y, 
+                    this.x - this.size / 2, this.y, 
+                    this.x - this.size / 2, this.y + topCurveHeight
+                );
+                // bottom left curve
+                ctx.bezierCurveTo(
+                    this.x - this.size / 2, this.y + (this.size + topCurveHeight) / 2, 
+                    this.x, this.y + (this.size + topCurveHeight) / 2, 
+                    this.x, this.y + this.size
+                );
+                // bottom right curve
+                ctx.bezierCurveTo(
+                    this.x, this.y + (this.size + topCurveHeight) / 2, 
+                    this.x + this.size / 2, this.y + (this.size + topCurveHeight) / 2, 
+                    this.x + this.size / 2, this.y + topCurveHeight
+                );
+                // top right curve
+                ctx.bezierCurveTo(
+                    this.x + this.size / 2, this.y, 
+                    this.x, this.y, 
+                    this.x, this.y + topCurveHeight
+                );
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const particleCount = window.innerWidth < 768 ? 30 : 60;
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new HeartParticle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        initParticles();
+        animateParticles();
+
+
+        // --- 3. ANIMATION SCENES ---
+
+        // Scene 1: Intro Timeline
+        const introTl = gsap.timeline();
+
+        introTl
+            .to("#landing-text", { opacity: 1, y: 0, duration: 2, ease: "power3.out" })
+            .to("#heart-icon", { opacity: 1, scale: 1, duration: 1, ease: "elastic.out(1, 0.5)" }, "-=1")
+            .to("#continue-hint", { opacity: 1, duration: 1, delay: 0.5 });
+
+        // Transition: Scroll down to hide landing
+        ScrollTrigger.create({
+            trigger: "body",
+            start: "top top",
+            end: "50px top",
+            onUpdate: (self) => {
+                if (self.direction === 1 && self.progress > 0.1) {
+                    gsap.to("#landing", { 
+                        yPercent: -100, 
+                        opacity: 0, 
+                        duration: 1, 
+                        pointerEvents: "none",
+                        ease: "power2.inOut" 
+                    });
+                    // Trigger memory animations once landing is gone
+                    gsap.to(".memory-block", {
+                        scrollTrigger: {
+                            trigger: "#memories",
+                            start: "top center",
+                        },
+                        opacity: 1,
+                        y: 0,
+                        duration: 1,
+                        stagger: 0.4,
+                        ease: "power2.out"
+                    });
+                }
+            }
+        });
+
+        // Scene 2: Build-up Parallax
+        gsap.utils.toArray('.build-text').forEach((text, i) => {
+            gsap.to(text, {
+                scrollTrigger: {
+                    trigger: "#buildup",
+                    start: "top center",
+                    end: "bottom center",
+                    scrub: 1,
+                },
+                opacity: 1,
+                scale: 1,
+                duration: 1,
+                onStart: () => {
+                    gsap.to("#pulse-bg", {
+                        scale: 1.5 + (i * 0.5),
+                        opacity: 0.4,
+                        duration: 2,
+                        yoyo: true,
+                        repeat: 1
+                    });
+                }
+            });
+        });
+
+        // Scene 3: The Big Question
+        gsap.to("#main-question", {
+            scrollTrigger: {
+                trigger: "#proposal",
+                start: "top 60%",
+                toggleActions: "play none none reverse"
+            },
+            scale: 1,
+            opacity: 1,
+            duration: 1.5,
+            ease: "elastic.out(1, 0.5)"
+        });
+
+
+        // --- 4. INTERACTION LOGIC (YES / NO) ---
+
+        const noBtn = document.getElementById('no-btn');
+        const yesBtn = document.getElementById('yes-btn');
+        const btnContainer = document.getElementById('btn-container');
+
+        // Runaway Button Logic
+        noBtn.addEventListener('mouseover', () => {
+            // Get container dimensions
+            const containerRect = btnContainer.getBoundingClientRect();
+            
+            // Calculate max random position within relative container
+            // Note: Buttons are centered, so we shift X and Y significantly
+            const randomX = (Math.random() - 0.5) * 400; // -200 to 200px
+            const randomY = (Math.random() - 0.5) * 200; // -100 to 100px
+
+            gsap.to(noBtn, {
+                x: randomX,
+                y: randomY,
+                duration: 0.5,
+                ease: "power2.out"
+            });
+        });
+
+        // Touch support for runaway button (mobile)
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const randomX = (Math.random() - 0.5) * 300;
+            const randomY = (Math.random() - 0.5) * 300;
+            gsap.to(noBtn, {
+                x: randomX,
+                y: randomY,
+                duration: 0.5,
+                ease: "power2.out"
+            });
+        });
+
+        // YES Button Logic
+        yesBtn.addEventListener('click', () => {
+            // 1. Explosion of Confetti
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ff4d6d', '#ffd700', '#ffffff']
+            });
+
+            // Delayed confetti bursts
+            setTimeout(() => {
+                confetti({ particleCount: 100, spread: 100, origin: { y: 0.7 } });
+            }, 400);
+            setTimeout(() => {
+                confetti({ particleCount: 80, angle: 60, spread: 55, origin: { x: 0 } });
+                confetti({ particleCount: 80, angle: 120, spread: 55, origin: { x: 1 } });
+            }, 800);
+
+            // 2. Show Success Overlay
+            const overlay = document.getElementById('success-overlay');
+            overlay.classList.remove('hidden');
+            
+            // Animate overlay contents
+            gsap.to(overlay, { opacity: 1, duration: 1 });
+            gsap.to("#success-title", { scale: 1, duration: 1, delay: 0.5, ease: "elastic.out(1, 0.3)" });
+            gsap.to("#success-msg", { y: 0, opacity: 1, duration: 1, delay: 1 });
+            gsap.to("#cute-gif", { y: 0, opacity: 1, duration: 1, delay: 1.2 });
+
+            // 3. Reveal Instagram ID
+            gsap.to("#insta-container", { y: 0, opacity: 1, duration: 1, delay: 1.6, ease: "back.out(1.7)" });
+
+            // 4. Stop the background canvas slightly to focus
+            canvas.style.opacity = '0.1';
+        });
+
+    </script>
+</body>
+</html>
